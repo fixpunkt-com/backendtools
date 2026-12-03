@@ -1,9 +1,9 @@
 # backendtools
 
-Version 7.1.0
+Version 7.2.0
 
-9 admin tools for extensions, pages, (backend) layouts, slug, redirects, files, images and links:
-extension-list, recent pages and content elements, used (backend) layouts,
+10 admin tools for extensions, pages, (backend) layouts, doktypes/modules, slug, redirects, files, images and links:
+extension-list, recent pages and content elements, used (backend) layouts, pages with specific doctypes/modules, 
 import redirects, check redirects, show where missing files are used and
 where unused files in a file-storage are, show images with no title/alt-text and linklist.
 
@@ -64,3 +64,6 @@ Version 7.0.2:
 
 Version 7.1.0:
 - Deprecated methods replaced. Pressing "Flush TYPO3 and PHP Cache" is needed after update.
+
+Version 7.2.0:
+- New tool: show pages with specific doktypes and modules.

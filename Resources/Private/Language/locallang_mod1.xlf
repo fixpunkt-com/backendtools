@@ -24,6 +24,9 @@
 			<trans-unit id="module.layouts" xml:space="preserve">
 				<source>Show pages that change the (backend) layout</source>
 			</trans-unit>
+			<trans-unit id="module.doktype" xml:space="preserve">
+				<source>Show pages with a specific doktype or module</source>
+			</trans-unit>
 			<trans-unit id="module.images" xml:space="preserve">
 				<source>Show images without title- or alt-text</source>
 			</trans-unit>

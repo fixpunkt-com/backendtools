@@ -39,6 +39,12 @@
 			<trans-unit id="tx_backendtools_domain_model_session.beuser">
 				<source>Beuser</source>
 			</trans-unit>
+			<trans-unit id="tx_backendtools_domain_model_session.doktype">
+				<source>Doktype</source>
+			</trans-unit>
+			<trans-unit id="tx_backendtools_domain_model_session.module">
+				<source>Module</source>
+			</trans-unit>
 			<trans-unit id="number_of_files_widget.title">
 				<source>Missing files</source>
 			</trans-unit>
@@ -65,6 +71,9 @@
 			</trans-unit>
 			<trans-unit id="title.layouts">
 				<source>Show where (backend) layouts are used</source>
+			</trans-unit>
+			<trans-unit id="title.doktype">
+				<source>Pages with a specific doktype or module</source>
 			</trans-unit>
 			<trans-unit id="title.redirects">
 				<source>Add simple .htaccess-redirects to the table sys_redirect</source>

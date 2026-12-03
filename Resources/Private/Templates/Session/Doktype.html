@@ -1,0 +1,143 @@
+<html   xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+        xmlns:ex="http://typo3.org/ns/Fixpunkt/Backendtools/ViewHelpers"
+        data-namespace-typo3-fluid="true">
+
+<f:layout name="Module"/>
+<f:section name="Content">
+    <f:asset.css identifier="backendtools" href="EXT:backendtools/Resources/Public/Css/Backend.css"/>
+    <h1><f:translate key="title.doktype" /></h1>
+    <f:flashMessages/>
+    <f:form action="doktype" class="form-inline">
+        <div class="row">
+            <div class="col-md-6">
+
+                <div style="margin: 10px 0;">
+                    <f:translate key="tx_backendtools_domain_model_session.doktype" />:
+                    <f:form.select name="my_value" options="{doktypes}" id="mytype" value="{my_value}" />
+                    &nbsp; &nbsp;
+                    <f:translate key="tx_backendtools_domain_model_session.module" />:
+                    <f:form.select name="my_module" options="{modules}" id="mymodule" value="{my_module}" />
+                </div>
+                <div style="margin: 10px 0;"><f:translate key="tx_backendtools_domain_model_session.pagestart" />:
+                    <f:form.textfield name="my_recursive" value="{my_recursive}" size="5" /> &nbsp;
+                </div>
+                <div style="margin: 10px 0;"><f:translate key="tx_backendtools_domain_model_session.pageel" />:
+                    <f:form.textfield name="my_page" value="{my_page}" size="5" /> &nbsp;
+                </div>
+
+            </div>
+            <div class="col-md-6">
+
+                <div style="margin: 10px 0;"><f:translate key="show" />
+                    <label class="checkbox-inline">
+                        <f:form.radio name="my_p" value="0" checked="{my_p} == 0" />
+                        <f:translate key="all" /> &nbsp;
+                        <f:translate key="or" />
+                    </label>
+                    <label class="checkbox-inline">
+                        <f:form.radio name="my_p" value="1" checked="{my_p} == 1" />
+                        <f:translate key="option.not_visible" />&nbsp;
+                        <f:translate key="or" />
+                    </label>
+                    <label class="checkbox-inline">
+                        <f:form.radio name="my_p" value="2" checked="{my_p} == 2" />
+                        <f:translate key="option.visible" /> ...
+                        <f:translate key="pages" />
+                    </label>
+                </div>
+                <div style="margin: 10px 0;"><f:translate key="output" />:
+                    <label class="checkbox-inline">
+                        <f:form.radio name="my_outp" value="0" checked="{my_outp} == 0" /> HTML &nbsp;
+                        <f:translate key="or" />
+                    </label>
+                    <label class="checkbox-inline">
+                        <f:form.radio name="my_outp" value="1" checked="{my_outp} == 1" /> CSV
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <f:form.submit value="{f:translate(key: 'search')}" class="btn btn-default"/>
+    </f:form>
+    <div>&nbsp;</div>
+
+    <f:if condition="{rows} > 0">
+        <f:then>
+            <f:if condition="{my_outp} == 1">
+                <f:then>
+		<textarea name="dummy" rows="12" cols="120">
+<f:translate key="pages" />;;;;;;Layouts;;
+uid;sys_language_uid;tstamp;deleted;hidden;title;doktype;module
+<f:for each="{pages}" as="page" iteration="iterator">{page.pid};{page.sys_language_uid};"<f:format.date format='d.m.Y H:i:s'>{page.ptstamp}</f:format.date>";{page.pdeleted};{page.phidden};"{page.csvtitle}";{page.doktype};"{page.module}"
+</f:for></textarea>
+                </f:then>
+                <f:else>
+                    <f:if condition="{settings.pagebrowser.insertAbove} && ({paginator.numberOfPages} > 1)">
+                        <f:render partial="Paginator" arguments="{_all}"/>
+                    </f:if>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th colspan="7" style="text-align:center;background-color:#cfc;color:#000;"><f:translate key="pages" /></th>
+                        </tr>
+                        <tr>
+                            <th>uid</th>
+                            <th>lang.</th>
+                            <th>tstamp</th>
+                            <th>deleted / hidden</th>
+                            <th>title</th>
+                            <th>doktype</th>
+                            <th>module</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <f:for each="{paginator.paginatedItems}" as="page" iteration="iterator">
+                            <tr style="background-color:{f:if(condition: iterator.isOdd, then: '#fff', else: '#e7e7e7')};">
+                                <td>
+                                    <ex:editLink action="edit" table="pages" uid="{page.pl10n}"
+                                                 language="{page.sys_language_uid}"
+                                                 returnUrl="mod.php?M=tools_BackendtoolsMod1&tx_backendtools_tools_backendtoolsmod1[action]=belayouts">
+                                        <core:icon identifier="actions-open" size="small"/>
+                                    </ex:editLink>
+                                    <a href="{page.domain}/index.php?id={page.pid}&no_cache=1" target="extern">
+                                        <core:icon identifier="actions-document-view" size="small"/>
+                                    </a>
+                                    {page.pid}
+                                </td>
+                                <td>{page.sys_language_uid}</td>
+                                <td>
+                                    <f:format.date format="d.m.Y">{page.ptstamp}</f:format.date>
+                                </td>
+                                <td>
+                                    <f:if condition="{page.pdeleted} == 1">
+                                        <f:then><span style="color:#bb0000;font-weight:bold;">yes</span></f:then>
+                                        <f:else>no</f:else>
+                                    </f:if>
+                                    /
+                                    <f:if condition="{page.phidden} == 1">
+                                        <f:then><span style="color:#bb0000;font-weight:bold;">yes</span></f:then>
+                                        <f:else>no</f:else>
+                                    </f:if>
+                                </td>
+                                <td><a href="{page.domain}{page.slug}" target="extern">{page.title}</a></td>
+                                <td>{page.doktype}</td>
+                                <td>{page.module}</td>
+                            </tr>
+                        </f:for>
+                        </tbody>
+                    </table>
+                    <f:if condition="{settings.pagebrowser.insertBelow} && ({paginator.numberOfPages} > 1)">
+                        <f:render partial="Paginator" arguments="{_all}"/>
+                    </f:if>
+                </f:else>
+            </f:if>
+            <p>{pages -> f:count()} <f:translate key="elements_found" /></p>
+        </f:then>
+        <f:else>
+            <p>0 <f:translate key="elements_found" /></p>
+        </f:else>
+    </f:if>
+</f:section>
+
+</html>

@@ -31,6 +31,10 @@
 				<source>Show pages that change the (backend) layout</source>
 				<target>Zeige Seiten die das BE-Layout ändern</target>
 			</trans-unit>
+			<trans-unit id="module.doktype" xml:space="preserve">
+				<source>Show pages with a specific doktype or module</source>
+				<target>Zeige Seiten mit einem bestimmten doktype oder module</target>
+			</trans-unit>
 			<trans-unit id="module.images" xml:space="preserve">
 				<source>Show images without title- or alt-text</source>
 				<target>Zeige Bilder ohne alt- oder title-Text</target>

@@ -12,12 +12,12 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Backend tools',
-    'description' => '9 admin tools: extension-list, recent pages & elements, backend layouts, redirects import & check, missing or unused files, images with no alt or title and link-list.',
+    'description' => '10 admin tools: extension-list, recent pages & elements, backend layouts, doktypes/modules, redirects import & check, missing or unused files, images with no alt or title and link-list.',
     'category' => 'module',
     'author' => 'Kurt Gusbeth',
-    'author_company' => 'fixpunkt für digitales GmbH',
+    'author_company' => 'Fixpunkt für digitales GmbH',
     'state' => 'stable',
-    'version' => '7.1.0',
+    'version' => '7.2.0',
     'constraints' => [
         'depends' => [
             'typo3' => '14.2.0-14.3.99',

@@ -500,6 +500,107 @@ class SessionRepository extends Repository
     }
 
     /**
+     * Get list of pages with a specific doktype
+     *
+     * @param int $my_value	 doytype
+     * @param int $my_module module
+     * @param int $my_p		 pages visibility
+     * @return array
+     */
+    public function getDoktypes($my_value, $my_module, $my_p)
+    {
+        $pages = [];
+        $this->siteFinder = GeneralUtility::makeInstance(SiteFinder::class);
+        // Query aufbauen
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('pages')->createQueryBuilder();
+        $res = $queryBuilder ->select(...[
+            'uid',
+            'l10n_parent',
+            'sys_language_uid',
+            'deleted AS pdeleted',
+            'hidden AS phidden',
+            'tstamp AS ptstamp',
+            'title',
+            'slug',
+            'doktype',
+            'module',
+        ]) -> from('pages');
+        if ($my_value == 0) {
+            if (!$my_module) {
+                $res->where(...[
+                    $queryBuilder->expr()->gt('doktype', $queryBuilder->createNamedParameter(1)),
+                    $queryBuilder->expr()->neq('doktype', $queryBuilder->createNamedParameter(254)),
+                ]);
+            } else {
+                $res->where(...[
+                    $queryBuilder->expr()->gt('doktype', $queryBuilder->createNamedParameter(0)),
+                ]);
+            }
+        } else {
+            $res->where(
+                $queryBuilder->expr()->eq(
+                    'doktype',
+                    (int) $my_value
+                ),
+            );
+        }
+        if ($my_module) {
+            $res -> andWhere(...[
+                $queryBuilder->expr()->eq('module', $queryBuilder->createNamedParameter($my_module))
+            ]);
+        }
+        // Restricions
+        $queryBuilder
+            ->getRestrictions()
+            ->removeAll();
+        if ($my_p == 1) {
+            $res -> andWhere(...[
+                $queryBuilder->expr()->or(
+                    $queryBuilder->expr()->eq('pages.deleted', $queryBuilder->createNamedParameter(1)),
+                    $queryBuilder->expr()->eq('pages.hidden', $queryBuilder->createNamedParameter(1)),
+                    $queryBuilder->expr()->gt('pages.starttime', $queryBuilder->createNamedParameter(time())),
+                    $queryBuilder->expr()->and(
+                        $queryBuilder->expr()->gt('pages.endtime', $queryBuilder->createNamedParameter(0)),
+                        $queryBuilder->expr()->lte('pages.endtime', $queryBuilder->createNamedParameter(time())),
+                    ),
+                ),
+            ]);
+        } elseif ($my_p == 2) {
+            $res -> andWhere(...[
+                $queryBuilder->expr()->eq('pages.deleted', $queryBuilder->createNamedParameter(0)),
+                $queryBuilder->expr()->eq('pages.hidden', $queryBuilder->createNamedParameter(0)),
+                $queryBuilder->expr()->lte('pages.starttime', $queryBuilder->createNamedParameter(time())),
+                $queryBuilder->expr()->or(
+                    $queryBuilder->expr()->eq('pages.endtime', $queryBuilder->createNamedParameter(0)),
+                    $queryBuilder->expr()->gt('pages.endtime', $queryBuilder->createNamedParameter(time())),
+                ),
+            ]);
+        }
+        $res -> orderBy('uid', 'ASC');
+        $result = $res-> executeQuery()->fetchAllAssociative();
+
+        foreach ($result as $row) {
+            if ($row['sys_language_uid'] > 0) {
+                $row['pl10n'] = $row['uid'];
+                $row['uid'] = $row['l10n_parent'];
+            } else {
+                $row['pl10n'] = $row['uid'];
+            }
+            $row['pid'] = $row['uid'];
+            $row['uid'] = 0;
+            if ($row['pdeleted']) {
+                $row['domain'] = '';
+            } else {
+                $row['domain'] = $this->getDomain($row['pid'], $row['sys_language_uid']);
+            }
+            $row['csvheader'] = '';
+            $row['csvtitle'] = str_replace('"', '\'', (string)$row['title']);
+            $pages[] = $row;
+        }
+        return $pages;
+    }
+
+    /**
      * Get list of pages modified since a given date
      *
      * @param	int		$my_p			pages visibility
@@ -1631,6 +1732,34 @@ class SessionRepository extends Repository
             'target',
         ]) -> from('sys_redirect')
             ->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * getAllDoktypes
+     *
+     * @return array
+     */
+    public function getAllDoktypes()
+    {
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('pages');
+        return $queryBuilder->select('doktype') ->distinct() ->from('pages') ->where(...[
+                $queryBuilder->expr()->gt('doktype', $queryBuilder->createNamedParameter(1)),
+            ])
+            ->orderBy('doktype', 'ASC')->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * getAllModules
+     *
+     * @return array
+     */
+    public function getAllModules()
+    {
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('pages');
+        return $queryBuilder->select('module') ->distinct() ->from('pages') ->where(...[
+            $queryBuilder->expr()->neq('module', $queryBuilder->createNamedParameter('')),
+        ])
+            ->orderBy('module', 'ASC')->executeQuery()->fetchAllAssociative();
     }
 
     /**

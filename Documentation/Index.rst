@@ -18,13 +18,13 @@ TYPO3 Backendtools for Admins
 		en
 
 	:Description:
-		9 admin tools for TYPO3 extension listing, recent pages, pages with layouts, redirects, missing images, images with no alt- or title-tag and links.
+		10 admin tools for TYPO3 extension listing, recent pages, pages with layouts, pages with dokytes/modules, redirects, missing images, images with no alt- or title-tag and links.
 
 	:Keywords:
 		backend,tools,extensions
 
 	:Copyright:
-		2025
+		2026
 
 	:Author:
 		Kurt Gusbeth

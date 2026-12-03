@@ -528,6 +528,125 @@ class SessionController extends ActionController
     }
 
     /**
+     * action doktype search
+     *
+     * @return ResponseInterface
+     */
+    public function doktypeAction(): ResponseInterface
+    {
+        $beuser_id = $GLOBALS['BE_USER']->user['uid'];
+        $result = $this->sessionRepository->findByAction('doktype', $beuser_id);
+        if ($result->count() == 0) {
+            $new = true;
+            $default = GeneralUtility::makeInstance(Session::class);
+            $default->setAction('doktype');
+            $default->setValue1(0);
+            $default->setValue2(0);
+        } else {
+            $new = false;
+            $default = $result[0];
+        }
+
+        if ($this->request->hasArgument('currentPage')) {
+            $currentPage = (int)($this->request->getArgument('currentPage'));
+        } else {
+            $currentPage = 1;
+        }
+        if ($this->request->hasArgument('my_value')) {
+            $my_value = $this->request->getArgument('my_value');		// doktype
+            $default->setValue1($my_value);
+        } else {
+            $my_value = $default->getValue1();
+        }
+        if ($this->request->hasArgument('my_module')) {
+            $my_module = $this->request->getArgument('my_module');		// module
+            $default->setValue4($my_module);
+        } else {
+            $my_module = $default->getValue4();
+        }
+        if ($this->request->hasArgument('my_p')) {
+            $my_p = (int)($this->request->getArgument('my_p'));		// pages visibility
+            $default->setValue2($my_p);
+        } else {
+            $my_p = $default->getValue2();
+        }
+        if ($this->request->hasArgument('my_page')) {
+            $my_page = (int)($this->request->getArgument('my_page'));		// elements per page
+            $default->setPageel($my_page);
+        } else {
+            $my_page = $default->getPageel();
+        }
+        if (!$my_page) {
+            if (isset($this->settings['pagebrowser']['itemsPerPage'])) {
+                $my_page = $this->settings['pagebrowser']['itemsPerPage'];
+            }
+            if (!$my_page) {
+                $my_page = $this->settings['pagebrowser']['itemsPerPage'] = 25;
+            }
+        } else {
+            $this->settings['pagebrowser']['itemsPerPage'] = $my_page;
+        }
+        if ($this->request->hasArgument('my_outp')) {
+            $my_outp = (int)($this->request->getArgument('my_outp'));		// output
+        } else {
+            $my_outp = 0;
+        }
+        if ($this->request->hasArgument('my_recursive')) {
+            $my_recursive = (int)($this->request->getArgument('my_recursive'));		// recursive pid search
+            $default->setPagestart($my_recursive);
+        } else {
+            $my_recursive = $default->getPagestart();
+        }
+
+        if ($new) {
+            $user = $this->backendUserRepository->findByUid($beuser_id);
+            $default->setBeuser($user);
+            $this->sessionRepository->add($default);
+            $persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
+            $persistenceManager->persistAll();
+        } else {
+            $this->sessionRepository->update($default);
+        }
+
+        $pages = $this->sessionRepository->getDoktypes($my_value, $my_module, $my_p);
+        if ($my_recursive > 0) {
+            $pages = $this->sessionRepository->filterPagesRecursive($pages, $my_recursive);
+        }
+        $doktypes = $this->sessionRepository->getAllDoktypes();
+        $select_doktype = ['0' => '---'];
+        foreach ($doktypes as $doktype) {
+            $select_doktype[$doktype['doktype']] = $doktype['doktype'];
+        }
+        $modules = $this->sessionRepository->getAllModules();
+        $select_module = ['' => '---'];
+        foreach ($modules as $module) {
+            $select_module[$module['module']] = $module['module'];
+        }
+
+        $arrayPaginator = new ArrayPaginator($pages, $currentPage, $this->settings['pagebrowser']['itemsPerPage']);
+        $pagination = new SimplePagination($arrayPaginator);
+
+        // Assign
+        $this->moduleTemplate->assign('my_p', $my_p);
+        $this->moduleTemplate->assign('my_value', $my_value);
+        $this->moduleTemplate->assign('my_module', $my_module);
+        $this->moduleTemplate->assign('my_page', $my_page);
+        $this->moduleTemplate->assign('my_outp', $my_outp);
+        $this->moduleTemplate->assign('my_recursive', $my_recursive);
+        $this->moduleTemplate->assign('doktypes', $select_doktype);
+        $this->moduleTemplate->assign('modules', $select_module);
+        $this->moduleTemplate->assign('rows', count($pages));
+        $this->moduleTemplate->assign('pages', $pages);
+        $this->moduleTemplate->assign('paginator', $arrayPaginator);
+        $this->moduleTemplate->assign('pagination', $pagination);
+        $this->moduleTemplate->assign('no_pages', range(1, $pagination->getLastPageNumber()));
+        $this->moduleTemplate->assign('settings', $this->settings);
+        $this->moduleTemplate->assign('action', 'doktype');
+        $this->addDocHeaderDropDown('doktype');
+        return $this->moduleTemplate->renderResponse('Session/Doktype');
+    }
+
+    /**
      * action images: images without alt- or title-tag
      *
      * @return ResponseInterface
@@ -1558,7 +1677,7 @@ class SessionController extends ActionController
         $languageService = $this->getLanguageService();
         $actionMenu = $this->componentFactory->createMenu();
         $actionMenu->setIdentifier('backendtoolsSelector');
-        $actions = ['list', 'latest', 'pagesearch', 'layouts', 'images', 'missing', 'fileadmin', 'redirects', 'redirectscheck'];
+        $actions = ['list', 'latest', 'pagesearch', 'layouts', 'doktype', 'images', 'missing', 'fileadmin', 'redirects', 'redirectscheck'];
         foreach ($actions as $action) {
             $menuItem = $this->componentFactory->createMenuItem()
                 ->setTitle($languageService->sL(

@@ -4,6 +4,12 @@
 
 Changelog
 =========
+Version 7.2.0:
+New tool: show pages with specific doktypes and modules.
+
+Version 7.1.0:
+Deprecated methods replaced. Pressing "Flush TYPO3 and PHP Cache" is needed after update.
+
 Version 7.0.2:
 Settings works now again.
 
